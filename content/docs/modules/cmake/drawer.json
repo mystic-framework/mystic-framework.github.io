@@ -13,17 +13,16 @@
     "href": "/docs/modules/cmake/api-reference",
     "items": [
       { "label": "MysticProject", "href": "/docs/modules/cmake/api-reference/mysticproject" },
+      { "label": "MysticVersion", "href": "/docs/modules/cmake/api-reference/mysticversion" },
       { "label": "MysticCompileOptions", "href": "/docs/modules/cmake/api-reference/mysticcompileoptions" },
-      { "label": "MysticInstall", "href": "/docs/modules/cmake/api-reference/mysticinstall" },
       { "label": "MysticSetupOptions", "href": "/docs/modules/cmake/api-reference/mysticsetupoptions" },
+      { "label": "MysticInstall", "href": "/docs/modules/cmake/api-reference/mysticinstall" },
+      { "label": "MysticExports", "href": "/docs/modules/cmake/api-reference/mysticexports" },
       { "label": "MysticTest", "href": "/docs/modules/cmake/api-reference/mystictest" },
       { "label": "MysticCoverage", "href": "/docs/modules/cmake/api-reference/mysticcoverage" },
       { "label": "MysticLint", "href": "/docs/modules/cmake/api-reference/mysticlint" },
       { "label": "MysticSanitizers", "href": "/docs/modules/cmake/api-reference/mysticsanitizers" },
-      { "label": "MysticImportModule", "href": "/docs/modules/cmake/api-reference/mysticimportmodule" },
-      { "label": "MysticIncludeModules", "href": "/docs/modules/cmake/api-reference/mysticincludemodules" },
-      { "label": "MysticThirdPartyConfig", "href": "/docs/modules/cmake/api-reference/mysticthirdpartyconfig" },
-      { "label": "MysticIncludeThirdParty", "href": "/docs/modules/cmake/api-reference/mysticincludethirdparty" },
+      { "label": "MysticDependency", "href": "/docs/modules/cmake/api-reference/mysticdependency" },
       { "label": "MysticAsciiBanner", "href": "/docs/modules/cmake/api-reference/mysticasciibanner" },
       { "label": "MysticMessage", "href": "/docs/modules/cmake/api-reference/mysticmessage" }
     ]

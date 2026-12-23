@@ -4,46 +4,74 @@ tags: ['docs', 'modules', 'cmake']
 excerpt: 'API Reference for the CMake module - MysticSetupOptions.'
 breadcrumbs: ['Docs', 'Modules', 'CMake', 'API Reference', 'MysticSetupOptions']
 drawerId: 'api-reference--mysticsetupoptions'
-prev: '/docs/modules/cmake/api-reference/mysticinstall'
-next: '/docs/modules/cmake/api-reference/mystictest'
+prev: '/docs/modules/cmake/api-reference/mysticcompileoptions'
+next: '/docs/modules/cmake/api-reference/mysticinstall'
 ---
 
 # API Reference - MysticSetupOptions
 
-`MysticSetupOptions` provides 3 functions to setup options for the project. These functions are:
-- `mystic_setup_options()`: This function is used to setup base options for the project.
-- `mystic_setup_feature_options()`: This function is used to setup feature options for the project (i.e., `ENABLE_*` category).
-- `mystic_setup_third_party_options()`: This function is used to setup third-party options for the project (i.e., `USE_SYSTEM_*` category for third-party libraries).
+`MysticSetupOptions` provides 3 functions to set up options for the project:
+- `mystic_setup_options()`: Sets up the base options for the project.
+- `mystic_setup_feature_options()`: Sets up feature options for the project (the `ENABLE_*` category).
+- `mystic_setup_third_party_options()`: Sets up third-party options for the project (the `USE_SYSTEM_*` category), using the dependency information in `project.json`.
+
+All options are prefixed with the project name in constant case (e.g., `MYPROJECT_ENABLE_LTO`).
 
 ## Prerequisites
 
-Before using the `MysticSetupOptions` module, ensure that you have the following prerequisites:
-- Called `mystic_project()` from `MysticProject` module.
+Before using the `MysticSetupOptions` module, ensure that you have the following:
+- Called `mystic_project()` from the `MysticProject` module.
+- For `mystic_setup_third_party_options()`, a `dependencies.third_party` array in `project.json`, where each entry has a `name`.
 
 ## Function Signatures
 
 ```cmake
-mystic_setup_options() # Takes no arguments. Sets up base options for the project.
-mystic_setup_feature_options(<LIST_OF_FEATURES>)
-mystic_setup_third_party_options(<LIST_OF_THIRD_PARTY_LIBRARIES>)
+mystic_setup_options() # Takes no arguments.
+mystic_setup_feature_options(<FEATURE>...)
+mystic_setup_third_party_options([JSON_PATH <path>])
 ```
 
-Here both `<LIST_OF_FEATURES>` and `<LIST_OF_THIRD_PARTY_LIBRARIES>` are lists of strings that represent the features and third-party libraries for which options need to be set up.
+- `<FEATURE>...`: Feature names. Each one creates a `<PREFIX>_ENABLE_<FEATURE>` option, `OFF` by default.
+- `JSON_PATH`: Path to the project metadata file. Optional, defaults to `${CMAKE_CURRENT_SOURCE_DIR}/project.json`.
+
+## Third-Party Options
+
+Given the following `project.json`:
+
+```json
+{
+  "name": "MyProject",
+  "dependencies": {
+    "third_party": [
+      { "name": "fmt" },
+      { "name": "catch2" }
+    ]
+  }
+}
+```
+
+`mystic_setup_third_party_options()` creates these options, all `OFF` by default:
+- `MYPROJECT_USE_SYSTEM`: Master switch for using system-installed third-party libraries.
+- `MYPROJECT_USE_SYSTEM_FMT`
+- `MYPROJECT_USE_SYSTEM_CATCH2`
+
+Changing the master switch overwrites every per-library option with its value. Until the master switch changes again, each library can be toggled individually.
 
 ## Basic Usage
-
-To use the `MysticSetupOptions` module, you need to include it in your `CMakeLists.txt` file and call the appropriate functions to set up options for your project. Here's an example of how to do this:
 
 ```cmake
 # ... CMakeLists.txt content ...
 
 include(MysticSetupOptions)
-# Setup base options for the project
+
+# Set up base options for the project
 mystic_setup_options()
-# Setup feature X, Y, and Z options for the project
+
+# Set up options for features X, Y, and Z
 mystic_setup_feature_options("FeatureX" "FeatureY" "FeatureZ")
-# Setup third-party libraries A, B, and C options for the project
-mystic_setup_third_party_options("LibraryA" "LibraryB" "LibraryC")
+
+# Set up third-party options from project.json
+mystic_setup_third_party_options()
 
 # ... rest of CMakeLists.txt content ...
 ```

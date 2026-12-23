@@ -10,7 +10,7 @@ next: '/docs/modules/cmake/api-reference'
 
 # Changelog
 
-All major changes in the CMake module will be documented here. You'll find every version release and change chronologically.
+All major changes in the CMake module will be documented here. You'll find every version release and change chronologically, newest first.
 
 This page follows the standard changelog structure:
 ```
@@ -25,6 +25,76 @@ You can also refer to the [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 
 ---
 
+**Version 1.4.0 - Unreleased**
+
+**ADDED**
+
+- `latest` tag for versions in `MysticDependency`.
+
+**Fixed**
+
+- Errors when version was empty or a single digit in `MysticVersion`.
+- Visibility issue for Linux in `MysticExports`.
+
+---
+
+**Version 1.3.0 - 2026-11-27**
+
+**ADDED**
+
+- Automatic third-party dependency options setup in `MysticSetupOptions`.
+- Automatic test framework detection in `MysticTest`.
+
+**FIXED**
+
+- Logging inconsistencies in `MysticDependency`.
+- Major errors in `MysticLint`.
+
+**REMOVED**
+
+- Duplicate addition of `project.json` to `CMAKE_CONFIGURE_DEPENDS` in `MysticDependency` (`MysticProject` already adds it).
+
+---
+
+**Version 1.2.0 - 2026-11-26**
+
+**ADDED**
+
+- `MysticDependency`: Centralizes dependency management into the `project.json` file.
+
+**CHANGED**
+
+- `MysticProject`: Offloaded JSON parsing to a Python script.
+
+**REMOVED**
+
+- **BREAKING:** `MysticImportModule`, `MysticIncludeModules`, `MysticThirdPartyConfig`, and `MysticIncludeThirdParty`.
+
+---
+
+**Version 1.1.0 - 2026-11-25**
+
+**ADDED**
+
+- `MysticVersion`: Exposes version information as a header file for the Version library to read.
+- `MysticExports`: Export control helper for libraries.
+- `cxx_std_X` flag in `MysticCompileOptions`.
+
+**FIXED**
+
+- Undefined `VALID_TEST_FRAMEWORK` error in `MysticTest`.
+- CXX standard variable in `MysticCompileOptions`.
+- Setup options variable expansion error in `MysticSetupOptions`.
+- Catch2 CMake helper modules path in `MysticTest`.
+- Multiple errors in `MysticLint`.
+- Scoping issues in `MysticProject`.
+- Scoping issue in `MysticThirdPartyConfig`.
+- Incorrect job name in the pre-commit action.
+- DLL errors on Windows in `MysticTest`.
+- `MysticTest` not respecting control options.
+
+---
+
 **Version 1.0.0 - 2026-09-26**
 
 **ADDED**
@@ -36,10 +106,10 @@ You can also refer to the [Keep a Changelog](https://keepachangelog.com/en/1.1.0
 - `MysticTest`: Configures testing options.
 - `MysticCoverage`: Configures code coverage options.
 - `MysticLint`: Configures linting options (`clang-format` and `clang-tidy`).
-- `MysticSanitizers`: Configures sanitizers options (`AddressSanitizer`, `ThreadSanitizer`, etc).
-- `MysticImportModule`: Imports a first party (from MFW) module.
-- `MysticIncludeModules`: Includes every module from `modules/` directory.
-- `MysticThirdPartyConfig`: Configures third party dependencies.
-- `MysticIncludeThirdParty`: Includes third party dependencies from `third_party/` directory.
+- `MysticSanitizers`: Configures sanitizer options (`AddressSanitizer`, `ThreadSanitizer`, etc.).
+- `MysticImportModule`: Imports a first-party (from MFW) module.
+- `MysticIncludeModules`: Includes every module from the `modules/` directory.
+- `MysticThirdPartyConfig`: Configures third-party dependencies.
+- `MysticIncludeThirdParty`: Includes third-party dependencies from the `third_party/` directory.
 - `MysticAsciiBanner`: Displays an ASCII banner (makes boring CI interesting!).
-- `MysticMessage`: Wraps `message()` function to control the output verbosity and prefixing.
+- `MysticMessage`: Wraps the `message()` function to control output verbosity and prefixing.

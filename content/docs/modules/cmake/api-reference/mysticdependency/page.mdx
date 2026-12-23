@@ -1,0 +1,108 @@
+---
+title: 'API Reference - MysticDependency'
+tags: ['docs', 'modules', 'cmake']
+excerpt: 'API Reference for the CMake module - MysticDependency.'
+breadcrumbs: ['Docs', 'Modules', 'CMake', 'API Reference', 'MysticDependency']
+drawerId: 'api-reference--mysticdependency'
+prev: '/docs/modules/cmake/api-reference/mysticsanitizers'
+next: '/docs/modules/cmake/api-reference/mysticasciibanner'
+---
+
+# API Reference - MysticDependency
+
+The `MysticDependency` module manages dependencies from `project.json`. It handles both first-party MFW **modules** and
+**third-party** libraries.
+
+## Prerequisites
+
+- Called `mystic_project()` from the `MysticProject` module.
+- To use system-installed libraries, called `mystic_setup_third_party_options()` from the `MysticSetupOptions` module first.
+- A Python interpreter.
+- Network access to fetch dependencies and, if you list modules, to validate their names.
+
+## project.json
+
+```json
+{
+  "name": "MyProject",
+  "dependencies": {
+    "modules": [
+      { "name": "Common", "version": "1.0.0" }
+    ],
+    "third_party": [
+      {
+        "name": "fmt",
+        "version": "11.0.2",
+        "git_url": "https://github.com/fmtlib/fmt.git",
+        "git_tag": "11.0.2"
+      },
+      {
+        "name": "Catch2",
+        "version": "3.7.1",
+        "git_url": "https://github.com/catchorg/Catch2.git",
+        "git_tag": "v3.7.1"
+      }
+    ]
+  }
+}
+```
+
+| Field | Modules | Third-party | Description |
+|---|---|---|---|
+| `name` | Required | Required | Dependency name. For system lookup, it must match the `find_package()` name, including case. |
+| `version` | Required | Required | Version, or `latest`. |
+| `git_url` | Generated | Required | Git repository to fetch from. |
+| `git_tag` | Generated | Optional | Defaults to `main`. |
+| `cmake_options` | Optional | Optional | List of `KEY=VALUE` strings. A bare `KEY` means `ON`. |
+| `force_find_package` | Optional | Optional | Fail instead of fetching when the system lookup fails. |
+
+For modules, the URL is `https://github.com/mystic-framework/<name>.git` and the tag is `v<version>`.
+
+## Function Signatures
+
+```cmake
+mystic_generate_dependencies([JSON_PATH <path>])
+
+mystic_import_dependency(<NAME>
+  [VERSION <version>]
+  [GIT_URL <url>]
+  [GIT_TAG <tag>]
+  [FORCE_FIND_PACKAGE]
+)
+```
+
+- `mystic_generate_dependencies()` imports everything listed in `project.json`. `JSON_PATH` defaults to `${CMAKE_CURRENT_SOURCE_DIR}/project.json`.
+- `mystic_import_dependency()` imports a single dependency. `GIT_URL` is required if it has to be fetched.
+
+## Basic Usage
+
+```cmake
+# ... after mystic_project() and project() ...
+
+include(MysticSetupOptions)
+mystic_setup_options()
+mystic_setup_third_party_options()
+
+include(MysticDependency)
+mystic_generate_dependencies()
+```
+
+## Resolution Order
+
+1. If `version` is `latest`, the `main` branch is fetched. System libraries and `git_tag` are ignored.
+2. If `<PREFIX>_USE_SYSTEM_<NAME>` is `ON`, `find_package()` is tried.
+3. Otherwise, or if that lookup fails, the dependency is fetched with `FetchContent`.
+
+To use a system-installed library:
+
+```bash
+cmake -B build -DMYPROJECT_USE_SYSTEM_FMT=ON
+```
+
+`force_find_package` only takes effect when the matching `USE_SYSTEM` option is `ON`.
+
+## Technical Notes
+
+- `cmake_options` are written to the cache with `FORCE`, so they override values passed with `-D`.
+- `mystic_setup_third_party_options()` creates `USE_SYSTEM` options for third-party libraries only.
+- For implementation details, see the [GitHub repository](https://github.com/mystic-framework/cmake/blob/main/modules/MysticDependency.cmake).

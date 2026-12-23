@@ -1,0 +1,72 @@
+---
+title: 'API Reference - MysticVersion'
+tags: ['docs', 'modules', 'cmake']
+excerpt: 'API Reference for the CMake module - MysticVersion.'
+breadcrumbs: ['Docs', 'Modules', 'CMake', 'API Reference', 'MysticVersion']
+drawerId: 'api-reference--mysticversion'
+prev: '/docs/modules/cmake/api-reference/mysticproject'
+next: '/docs/modules/cmake/api-reference/mysticcompileoptions'
+---
+
+# API Reference - MysticVersion
+
+The `MysticVersion` module exposes your project's version to C++ code. It generates a `generated_cmake_version.hpp`
+header from the version set up by `mystic_project()`, which the Version library reads.
+
+## Prerequisites
+
+- Called `mystic_project()` from the `MysticProject` module.
+- A `version` field in `project.json` (e.g., `1`, `1.2`, or `1.2.3`).
+
+## Function Signatures
+
+```cmake
+mystic_version() # Takes no arguments. Generates the version header.
+mystic_version_add_library(<TARGET>)
+```
+
+**Arguments:**
+- `TARGET`: An existing target that needs the version header.
+
+## Basic Usage
+
+```cmake
+# ... CMakeLists.txt content ...
+
+include(MysticProject)
+mystic_project()
+project(${MYPROJECT_PROJECT_ARGUMENTS})
+
+include(MysticVersion)
+mystic_version()
+
+add_library(MyLibrary src/my_library.cpp)
+mystic_version_add_library(MyLibrary)
+```
+
+Then include the header in your source files:
+
+```cpp
+#include "generated_cmake_version.hpp"
+
+static_assert(MYSTIC_CMAKE_VERSION_MAJOR >= 1);
+```
+
+## Generated Macros
+
+For a `version` of `1.4.2`:
+
+| Macro | Value |
+|---|---|
+| `MYSTIC_CMAKE_VERSION_MAJOR` | `1` |
+| `MYSTIC_CMAKE_VERSION_MINOR` | `4` |
+| `MYSTIC_CMAKE_VERSION_PATCH` | `2` |
+
+Missing minor or patch components become `0`, and a fourth (tweak) component is ignored.
+
+## Technical Notes
+
+- The header is written to `${CMAKE_CURRENT_BINARY_DIR}` of the directory that calls `mystic_version()`.
+- Call `mystic_version_add_library()` from that same directory.
+- The include directory is added as `PRIVATE`. Targets that link to yours don't get it, so don't include the header from your public headers.
+- For implementation details, see the [GitHub repository](https://github.com/mystic-framework/cmake/blob/main/modules/MysticVersion.cmake).

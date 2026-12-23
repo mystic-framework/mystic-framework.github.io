@@ -5,26 +5,29 @@ excerpt: 'API Reference for the CMake module - MysticProject.'
 breadcrumbs: ['Docs', 'Modules', 'CMake', 'API Reference', 'MysticProject']
 drawerId: 'api-reference--mysticproject'
 prev: '/docs/modules/cmake/api-reference'
-next: '/docs/modules/cmake/api-reference/mysticcompileoptions'
+next: '/docs/modules/cmake/api-reference/mysticversion'
 ---
 
 # API Reference - MysticProject
 
-`MysticProject` module provides `mystic_project()` function it is used to define configure a project it reads from
-`${CMAKE_CURRENT_SOURCE_DIR}/project.json` and sets up the fields for the `project()` function.
+The `MysticProject` module provides the `mystic_project()` function, which configures a project. It reads
+`${CMAKE_CURRENT_SOURCE_DIR}/project.json` and prepares the arguments for the `project()` command.
+
+## Prerequisites
+
+- A Python 3 interpreter, used to parse `project.json`.
 
 ## Valid JSON Fields
 
-Valid `project.json` fields are:
-- `name`: The name of the project. This is a required field.
-- `version`: The version of the project. This is an optional field.
-- `description`: A brief description of the project. This is an optional field.
-- `homepage`: The URL of the project's homepage. This is an optional field.
-- `languages`: A list of programming languages used in the project. This is an optional field.
-- `cxx_standard`: The C++ standard version to be used in the project. This is an optional field and only applicable if C++ is one of the languages specified in the `languages` field.
-- `license`: The license (SPDX identifier) of the project. This is an optional field.
+- `name`: The name of the project. Required.
+- `version`: The version of the project. Optional.
+- `description`: A brief description of the project. Optional.
+- `homepage`: The URL of the project's homepage. Optional.
+- `languages`: A list of CMake language identifiers (e.g., `C`, `CXX`). Optional.
+- `cxx_standard`: The C++ standard version. Optional, only applies if `languages` includes `CXX`.
+- `license`: The SPDX license identifier. Optional.
 
-Putting all together, a valid `project.json` file might look like this:
+A valid `project.json` file might look like this:
 
 ```json
 {
@@ -32,81 +35,72 @@ Putting all together, a valid `project.json` file might look like this:
   "version": "1.0.0",
   "description": "A brief description of MyProject.",
   "homepage": "https://www.myproject.com",
-  "languages": ["C++"],
-  "cxx_standard": 23,
+  "languages": ["CXX"],
+  "cxx_standard": "23",
   "license": "Apache-2.0"
 }
 ```
 
+Dependency information can also live in `project.json`. It is handled separately by `MysticDependency`.
+
 ## Function Signature
 
 ```cmake
-mystic_project([JSON_FILE <path_to_json_file>])
+mystic_project([JSON_PATH <path>])
 ```
 
 **Arguments:**
-- `JSON_FILE`: Optional. The path to the `project.json` file. If not provided, it defaults to `${CMAKE_CURRENT_SOURCE_DIR}/project.json`.
+- `JSON_PATH`: Optional. Path to the `project.json` file. Defaults to `${CMAKE_CURRENT_SOURCE_DIR}/project.json`.
 
 ## Basic Usage
-
-To use the `MysticProject` module, you need to include it in your `CMakeLists.txt` file and call the `mystic_project()` function.
-Here's an example of how to do this:
 
 ```cmake
 # ... CMakeLists.txt content ...
 
 include(MysticProject)
 mystic_project()
-project(MYPROJECT_PROJECT_ARGUMENTS)
+project(${MYPROJECT_PROJECT_ARGUMENTS})
 
 # ... rest of your CMakeLists.txt content ...
 ```
 
 > [!NOTE]
-> The `mystic_project()` function sets up arguments in a variable called `<PROJECT_NAME_IN_UPPERCASE>_PROJECT_ARGUMENTS` so you
-> still have to pass it to the `project()` function.
+> `mystic_project()` does not call `project()` for you. CMake expects a literal `project()` call, so you pass the generated
+> arguments to it yourself.
 
-The above behavior is due to CMake needs a literal call to `project()` function otherwise it will give warnings about missing
-project name, etc.
-
-So, if your `name` field in `project.json` is `MyProject`, the variable will be called `MYPROJECT_PROJECT_ARGUMENTS`.
+The variable prefix is the `name` field in uppercase, with each run of non-alphanumeric characters replaced by `_`.
+For example, `MyProject` becomes `MYPROJECT` and `My Project` becomes `MY_PROJECT`.
 
 ## Custom JSON File
 
-You can also specify a custom path to the `project.json` file by providing the `JSON_FILE` argument to the `mystic_project()` function. For example:
-
 ```cmake
-# ... CMakeLists.txt content ...
-
 include(MysticProject)
-mystic_project(JSON_FILE "${CMAKE_CURRENT_SOURCE_DIR}/cmake/custom_project.json")
-project(MYPROJECT_PROJECT_ARGUMENTS)
-
-# ... rest of your CMakeLists.txt content ...
+mystic_project(JSON_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/custom_project.json")
+project(${MYPROJECT_PROJECT_ARGUMENTS})
 ```
 
-## Other Variables
+## Variables
 
-It also sets up the following variables:
-- `<MYSTIC_PROJECT_PREFIX>_PROJECT_NAME`: The name of the project.
-- `<MYSTIC_PROJECT_PREFIX>_PROJECT_VERSION`: The version of the project.
-- `<MYSTIC_PROJECT_PREFIX>_PROJECT_DESCRIPTION`: The description of the project.
-- `<MYSTIC_PROJECT_PREFIX>_PROJECT_HOMEPAGE`: The homepage of the project.
-- `<MYSTIC_PROJECT_PREFIX>_PROJECT_LANGUAGES`: The list of programming languages used in the project.
-- `<MYSTIC_PROJECT_PREFIX>_PROJECT_CXX_STANDARD`: The C++ standard version to be used in the project.
-- `<MYSTIC_PROJECT_PREFIX>_PROJECT_LICENSE`: The license of the project.
+`mystic_project()` sets the following variables:
+- `<PREFIX>_PROJECT_ARGUMENTS`: Arguments for the `project()` command.
+- `<PREFIX>_PROJECT_NAME`: The name of the project.
+- `<PREFIX>_PROJECT_VERSION`: The version of the project.
+- `<PREFIX>_PROJECT_DESCRIPTION`: The description of the project.
+- `<PREFIX>_PROJECT_HOMEPAGE`: The homepage of the project.
+- `<PREFIX>_PROJECT_LANGUAGES`: The list of languages used in the project.
+- `<PREFIX>_PROJECT_CXX_STANDARD`: The C++ standard version.
+- `<PREFIX>_PROJECT_LICENSE`: The license of the project.
 
-For `_MYSTIC_PROJECT_PREFIX`, see the [Technical Notes](#technical-notes) section below.
+If `languages` includes `CXX` and `cxx_standard` is set, it also sets `CMAKE_CXX_STANDARD`,
+`CMAKE_CXX_STANDARD_REQUIRED ON`, and `CMAKE_CXX_EXTENSIONS OFF`.
 
-## Techinal Notes
+## Technical Notes
 
-- This function is **required** to be called before using any other modules in MFW's CMake module.
-- This function sets up `_MYSTIC_PROJECT_PREFIX` it is an directory-scoped, inherited variable used to prefix all other variables that MFW sets up. It is used to avoid variable name collisions with other CMake modules.
-- When optional fields are not provided in the `project.json` file, the corresponding variables will not be set.
-- The `version` field should follow the [Semantic Versioning](https://semver.org/) format.
-- The `languages` field should be a list of valid CMake language identifiers (e.g., `C`, `CXX`, `Fortran`, etc.).
-- The `cxx_standard` field should be a valid C++ standard version (e.g., `11`, `14`, `17`, `20`, `23`, etc.) and is only applicable if C++ is one of the languages specified in the `languages` field.
-- The `license` field should be a valid [SPDX identifier](https://spdx.org/licenses/).
-- Don't forget to call `project()` function after calling `mystic_project()` function, otherwise CMake will give warnings about missing project name, etc.
-- This function does not escape the values in the `project.json` file, so make sure to provide valid values that do not contain special characters that may cause issues in CMake.
-- For its implementation details view the implementation of `mystic_project()` function in the [GitHub repository](https://github.com/mystic-framework/cmake/blob/main/modules/MysticProject.cmake).
+- Call this function before using any module that relies on the project prefix.
+- It sets `_MYSTIC_PROJECT_PREFIX`, an inherited directory property used to prefix variables and avoid name collisions.
+- Variables for omitted optional fields are not set.
+- `version` must be numeric (`major[.minor[.patch[.tweak]]]`). CMake's `project()` rejects suffixes such as `-alpha`.
+- The license is passed to `project()` as `SPDX_LICENSE` only on CMake 4.3 or newer.
+- Quotes, backslashes, newlines, and `$` are escaped. Avoid `;`, which CMake treats as a list separator.
+- Changes to `project.json` trigger a reconfigure automatically.
+- For implementation details, see the [GitHub repository](https://github.com/mystic-framework/cmake/blob/main/modules/MysticProject.cmake).

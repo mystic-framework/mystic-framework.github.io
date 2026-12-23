@@ -1,0 +1,79 @@
+---
+title: 'API Reference - MysticExports'
+tags: ['docs', 'modules', 'cmake']
+excerpt: 'API Reference for the CMake module - MysticExports.'
+breadcrumbs: ['Docs', 'Modules', 'CMake', 'API Reference', 'MysticExports']
+drawerId: 'api-reference--mysticexports'
+prev: '/docs/modules/cmake/api-reference/mysticinstall'
+next: '/docs/modules/cmake/api-reference/mystictest'
+---
+
+# API Reference - MysticExports
+
+The `MysticExports` module provides `mystic_exports()`, which controls symbol exporting for library targets. On GCC and
+Clang it hides symbols by default, and on every compiler it defines an export macro while building the library.
+
+## Prerequisites
+
+- Called `mystic_project()` from the `MysticProject` module.
+- Called `mystic_setup_options()` from the `MysticSetupOptions` module, which defines `<PREFIX>_EXPORTS` (`ON` by default).
+- The targets already exist and are `STATIC` or `SHARED` libraries.
+
+## Function Signature
+
+```cmake
+mystic_exports(<TARGET>... [MACRO_NAME <name>])
+```
+
+**Arguments:**
+- `<TARGET>...`: One or more library targets.
+- `MACRO_NAME`: Optional. The macro defined (privately) on each target. Defaults to `MYSTIC_EXPORTS`.
+
+## Basic Usage
+
+```cmake
+# ... CMakeLists.txt content ...
+
+include(MysticExports)
+
+add_library(MyLibrary ${MYPROJECT_LIB_TYPE} src/my_library.cpp)
+mystic_exports(MyLibrary MACRO_NAME MYLIBRARY_EXPORTS)
+
+# Static builds must tell consumers not to use dllimport
+if(NOT MYPROJECT_BUILD_SHARED_LIBS)
+  target_compile_definitions(MyLibrary PUBLIC MYLIBRARY_STATIC)
+endif()
+```
+
+## Export Header
+
+`mystic_exports()` does not generate a header. Write one that uses your macro:
+
+```cpp
+#pragma once
+
+#if defined(MYLIBRARY_STATIC)
+  #define MYLIBRARY_API
+#elif defined(_WIN32)
+  #if defined(MYLIBRARY_EXPORTS)
+    #define MYLIBRARY_API __declspec(dllexport)
+  #else
+    #define MYLIBRARY_API __declspec(dllimport)
+  #endif
+#else
+  #define MYLIBRARY_API __attribute__((visibility("default")))
+#endif
+```
+
+Then mark your public symbols:
+
+```cpp
+MYLIBRARY_API void do_something();
+```
+
+## Technical Notes
+
+- If `<PREFIX>_EXPORTS` is `OFF`, the function prints a warning and changes nothing.
+- The macro is defined for both static and shared libraries.
+- `MODULE`, `OBJECT`, and `INTERFACE` libraries are not supported.
+- For implementation details, see the [GitHub repository](https://github.com/mystic-framework/cmake/blob/main/modules/MysticExports.cmake).

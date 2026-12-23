@@ -130,7 +130,7 @@ const CMakeOptionSchema = z
  */
 const ModuleDependencyEntrySchema = z.object({
   name: z.string().trim().min(1, 'Dependency name cannot be empty'),
-  version: SemverSchema,
+  version: z.union([SemverSchema, z.literal('latest')]),
   cmake_options: z.array(CMakeOptionSchema).optional(),
   force_find_package: z.boolean().optional(),
 });
@@ -144,7 +144,7 @@ const ModuleDependencyEntrySchema = z.object({
  */
 const ThirdPartyDependencyEntrySchema = z.object({
   name: z.string().trim().min(1, 'Dependency name cannot be empty'),
-  version: SemverSchema,
+  version: z.union([SemverSchema, z.literal('latest')]),
   git_url: GitUrlSchema,
   git_tag: GitTagSchema.optional(),
   cmake_options: z.array(CMakeOptionSchema).optional(),
